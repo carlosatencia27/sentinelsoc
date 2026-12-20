@@ -1,0 +1,3 @@
+# Inteligencia de amenazas SINTETICA del laboratorio (IPs de documentacion RFC 5737)
+203.0.113.66,lista-sintetica: fuerza bruta SSH reportada
+198.51.100.23,lista-sintetica: escaner web

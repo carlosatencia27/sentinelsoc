@@ -1,0 +1,66 @@
+name: sentinelsoc
+# Un solo comando: docker compose up --build   →   http://localhost:8080
+# El servicio "lab" envía el ataque sintético de principio a fin y termina.
+# Tokens de analista para aprobar acciones:  docker compose exec api cat /run/lab-secrets/analysts
+x-app: &app
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  volumes:
+    - labsecrets:/run/lab-secrets
+
+services:
+  secrets:
+    <<: *app
+    command: ["python", "-m", "sentinelsoc_api.init_secrets", "/run/lab-secrets"]
+    healthcheck: { disable: true }
+    restart: "no"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sentinelsoc
+      POSTGRES_USER: sentinelsoc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-para-uso-local}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinelsoc -d sentinelsoc"]
+      interval: 5s
+      retries: 10
+
+  api:
+    <<: *app
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinelsoc:${POSTGRES_PASSWORD:-solo-para-uso-local}@db:5432/sentinelsoc
+      SENTINELSOC_INGEST_TOKEN_FILE: /run/lab-secrets/ingest
+      SENTINELSOC_ANALYSTS_FILE: /run/lab-secrets/analysts
+      SENTINELSOC_FOUR_EYES: ${SENTINELSOC_FOUR_EYES:-}
+      SENTINELSOC_LLM_URL: ${SENTINELSOC_LLM_URL:-}
+      SENTINELSOC_LLM_MODEL: ${SENTINELSOC_LLM_MODEL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db: { condition: service_healthy }
+      secrets: { condition: service_completed_successfully }
+
+  lab:
+    <<: *app
+    command: ["sentinelsoc", "lab", "send", "--api", "http://api:8000", "--batch", "200"]
+    environment:
+      SENTINELSOC_INGEST_TOKEN_FILE: /run/lab-secrets/ingest
+    healthcheck: { disable: true }
+    restart: "no"
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  dbdata:
+  labsecrets:

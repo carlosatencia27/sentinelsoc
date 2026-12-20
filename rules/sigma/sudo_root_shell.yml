@@ -1,0 +1,18 @@
+title: Shell de root obtenida con sudo
+id: 1f6a2c1e-6b0f-4c2e-9d1a-0a1b2c3d4e03
+name: sudo_root_shell
+status: stable
+description: Un usuario abre una shell interactiva como root. Lo normal es ejecutar comandos concretos.
+logsource: {product: linux, service: sudo}
+detection:
+  selection:
+    user.target.name: root
+  shell:
+    - process.command_line|re: '^(/usr)?/bin/(ba|z|da|k)?sh(\s|$)'
+    - process.command_line|re: '^(/usr)?/bin/su(\s|$)'
+  filter_break_glass:
+    user.name: breakglass
+  condition: selection and 1 of shell* and not filter_break_glass
+falsepositives: [Cuenta de emergencia documentada (filtrada como breakglass)]
+level: high
+tags: [attack.privilege_escalation, attack.t1548.003]

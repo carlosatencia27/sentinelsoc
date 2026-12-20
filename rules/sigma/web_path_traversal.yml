@@ -1,0 +1,18 @@
+title: Intento de recorrido de directorios (path traversal)
+id: 1f6a2c1e-6b0f-4c2e-9d1a-0a1b2c3d4e05
+name: web_path_traversal
+status: stable
+description: Secuencias ../ o rutas de archivos del sistema en la URL.
+logsource: {category: webserver, product: nginx}
+detection:
+  selection:
+    url.original|contains:
+      - '../'
+      - '..%2f'
+      - '%2e%2e'
+      - '/etc/passwd'
+      - 'win.ini'
+  condition: selection
+falsepositives: [Poco probables en tráfico normal]
+level: high
+tags: [attack.initial_access, attack.t1190, attack.discovery, attack.t1083]

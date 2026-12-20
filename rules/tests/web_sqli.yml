@@ -1,0 +1,9 @@
+rule: web_sqli
+match:
+  - {source: nginx, line: '203.0.113.66 - - [18/Dec/2026:11:00:00 +0000] "GET /api/stock?id=12%27%20OR%20%271%27%3D%271 HTTP/1.1" 500 10 "-" "x"'}
+  - {source: nginx, line: '203.0.113.66 - - [18/Dec/2026:11:00:00 +0000] "GET /api/stock?id=1+UNION+ALL+SELECT+NULL,user-- HTTP/1.1" 500 10 "-" "x"'}
+  - {source: nginx, line: '203.0.113.66 - - [18/Dec/2026:11:00:00 +0000] "GET /p?id=1%20AND%20pg_sleep(5) HTTP/1.1" 200 10 "-" "x"'}
+no_match:
+  - {source: nginx, line: '181.52.10.8 - - [18/Dec/2026:11:00:00 +0000] "GET /buscar?q=select+comfort+silla HTTP/1.1" 200 10 "-" "x"'}
+  - {source: nginx, line: '181.52.10.8 - - [18/Dec/2026:11:00:00 +0000] "GET /buscar?q=cafe+union+de+productores HTTP/1.1" 200 10 "-" "x"'}
+  - {source: nginx, line: '181.52.10.8 - - [18/Dec/2026:11:00:00 +0000] "GET /blog/por-que-1=1-no-es-magia HTTP/1.1" 200 10 "-" "x"'}

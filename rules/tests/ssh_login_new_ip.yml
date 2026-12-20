@@ -1,0 +1,6 @@
+rule: ssh_login_new_ip
+match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sshd[9]: Accepted password for deploy from 203.0.113.66 port 51123 ssh2", extra: {source.ip_new_for_user: true}}
+no_match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sshd[9]: Accepted publickey for ana from 10.0.4.21 port 4242 ssh2", extra: {source.ip_new_for_user: false}}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sshd[9]: Failed password for deploy from 203.0.113.66 port 51123 ssh2"}

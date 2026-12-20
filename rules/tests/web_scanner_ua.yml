@@ -1,0 +1,7 @@
+rule: web_scanner_ua
+match:
+  - {source: nginx, line: '203.0.113.66 - - [18/Dec/2026:11:00:00 +0000] "GET / HTTP/1.1" 200 10 "-" "sqlmap/1.8.11#stable (https://sqlmap.org)"'}
+  - {source: nginx, line: '198.51.100.23 - - [18/Dec/2026:11:00:00 +0000] "GET / HTTP/1.1" 404 10 "-" "Mozilla/5.00 (Nikto/2.5.0)"'}
+no_match:
+  - {source: nginx, line: '10.20.0.15 - - [18/Dec/2026:11:00:00 +0000] "GET / HTTP/1.1" 200 10 "-" "Nuclei - Open-source project"'}
+  - {source: nginx, line: '181.52.10.8 - - [18/Dec/2026:11:00:00 +0000] "GET / HTTP/1.1" 200 10 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0"'}

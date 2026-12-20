@@ -1,0 +1,8 @@
+name: bloquear-ataque-web
+description: Inyección SQL o path traversal desde internet. Se enriquece la IP y se propone bloquearla 24 horas.
+when:
+  rules: [web_sqli, web_path_traversal]
+steps:
+  - action: enrich_ip
+  - action: block_ip
+    params: {duration: 24h}

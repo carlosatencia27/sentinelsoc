@@ -1,0 +1,10 @@
+rule: sudo_root_shell
+match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: deploy : TTY=pts/2 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash"}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: ana : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/su -"}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: luis : PWD=/ ; USER=root ; COMMAND=/bin/sh -i"}
+no_match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx"}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: breakglass : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/bin/bash"}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: ana : TTY=pts/0 ; PWD=/srv ; USER=www-data ; COMMAND=/bin/bash"}
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sudo[1]: ana : TTY=pts/0 ; PWD=/srv ; USER=root ; COMMAND=/usr/bin/bashtop"}

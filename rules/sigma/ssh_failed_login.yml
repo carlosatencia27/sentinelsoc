@@ -1,0 +1,14 @@
+title: Intento fallido de inicio de sesión SSH
+id: 1f6a2c1e-6b0f-4c2e-9d1a-0a1b2c3d4e01
+name: ssh_failed_login
+status: stable
+description: Un intento de SSH con contraseña o llave incorrecta. Solo es una pieza para correlaciones; aislado es ruido.
+logsource: {product: linux, service: sshd}
+detection:
+  selection:
+    event.action: ssh_login
+    event.outcome: failure
+  condition: selection
+falsepositives: [Usuarios que se equivocan al escribir la contraseña]
+level: low
+tags: [attack.credential_access, attack.t1110.001]

@@ -1,0 +1,15 @@
+title: Herramienta de escaneo de vulnerabilidades contra el sitio
+id: 1f6a2c1e-6b0f-4c2e-9d1a-0a1b2c3d4e07
+name: web_scanner_ua
+status: stable
+description: User-Agent de escáneres conocidos. Fácil de falsificar, pero frecuente en ataques automatizados.
+logsource: {category: webserver, product: nginx}
+detection:
+  selection:
+    user_agent.original|contains: [sqlmap, nikto, nuclei, masscan, zgrab, gobuster, dirbuster, wpscan, 'nmap scripting engine']
+  filter_internal_scanner:
+    source.ip|cidr: 10.20.0.0/24
+  condition: selection and not filter_internal_scanner
+falsepositives: [El escáner interno autorizado vive en 10.20.0.0/24 y se filtra]
+level: medium
+tags: [attack.reconnaissance, attack.t1595.002]

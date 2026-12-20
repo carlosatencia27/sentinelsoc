@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+lab-logs/
+sentinelsoc.db
+frontend/node_modules/
+frontend/dist/
+.venv/

@@ -1,0 +1,7 @@
+rule: ssh_failed_login
+match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sshd[9]: Failed password for root from 203.0.113.66 port 4242 ssh2"}
+  - {source: linux_auth, line: "Dec 18 10:00:00 web-01 sshd[9]: Failed password for invalid user oracle from 203.0.113.66 port 4242 ssh2"}
+no_match:
+  - {source: linux_auth, line: "2026-12-18T10:00:00+00:00 web-01 sshd[9]: Accepted publickey for ana from 10.0.4.21 port 4242 ssh2"}
+  - {source: nginx, line: '203.0.113.66 - - [18/Dec/2026:11:00:00 +0000] "GET /Failed%20password HTTP/1.1" 404 10 "-" "x"'}

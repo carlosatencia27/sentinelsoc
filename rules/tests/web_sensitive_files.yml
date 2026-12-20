@@ -1,0 +1,7 @@
+rule: web_sensitive_files
+match:
+  - {source: nginx, line: '198.51.100.23 - - [18/Dec/2026:11:00:00 +0000] "GET /.env HTTP/1.1" 404 10 "-" "x"'}
+  - {source: nginx, line: '198.51.100.23 - - [18/Dec/2026:11:00:00 +0000] "GET /.git/config HTTP/1.1" 404 10 "-" "x"'}
+no_match:
+  - {source: nginx, line: '10.20.0.15 - - [18/Dec/2026:11:00:00 +0000] "GET /.env HTTP/1.1" 404 10 "-" "Nuclei"'}
+  - {source: nginx, line: '181.52.10.8 - - [18/Dec/2026:11:00:00 +0000] "GET /blog/que-es-un-archivo-env HTTP/1.1" 200 10 "-" "x"'}

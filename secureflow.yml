@@ -1,0 +1,10 @@
+# Política de SecureFlow para este repositorio.
+version: 1
+block:
+  secrets: true
+  severities: [critical, high]
+  dependencies_only_if_fixable: true
+  code_min_confidence: medium
+ignore_paths: []
+max_exception_days: 90
+exceptions: []

@@ -1,0 +1,6 @@
+name: notificar-todo-lo-alto
+description: Toda alerta alta o crítica se notifica al canal del SOC.
+when:
+  levels: [high, critical]
+steps:
+  - action: notify

@@ -1,0 +1,63 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { python: ["3.11", "3.12", "3.13"] }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -e ".[api,dev]"
+      - name: Casos de prueba de cada regla
+        run: sentinelsoc test-rules
+      - name: Métricas TP/FP del laboratorio (falla si hay falsos positivos o etapas sin detectar)
+        run: sentinelsoc metrics > metrics.json && cat metrics.json
+      - run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  compose:
+    # El laboratorio completo: Postgres + API + ataque sintético + panel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker compose up --build -d --wait db api web
+      - run: docker compose run --rm lab
+      - name: La alerta crítica existe y nada se ejecutó sin aprobación
+        run: |
+          curl -sf -o alerts.json http://127.0.0.1:8080/api/alerts
+          curl -sf -o summary.json http://127.0.0.1:8080/api/summary
+          python3 - <<'PY'
+          import json
+          alerts = json.load(open("alerts.json"))
+          s = json.load(open("summary.json"))
+          assert [a["rule"] for a in alerts if a["level"] == "critical"] == ["ssh_bruteforce_then_success"], alerts
+          assert s["blocked_ips"] == [] and s["disabled_users"] == [] and s["pending_approvals"] == 2, s
+          print("OK:", len(alerts), "alertas,", s["pending_approvals"], "acciones esperando a una persona")
+          PY
+      - if: always()
+        run: docker compose logs --no-color api lab | tail -50
+      - if: always()
+        run: docker compose down -v
+
+  security:
+    # Secretos (Gitleaks), código (Semgrep) y dependencias/configuración (Trivy), con las imágenes fijadas de SecureFlow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: bash scripts/security-scan.sh .

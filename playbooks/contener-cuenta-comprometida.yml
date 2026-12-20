@@ -1,0 +1,11 @@
+name: contener-cuenta-comprometida
+description: Una IP hizo fuerza bruta y entró. Se investiga, se abre ticket, y se propone bloquear la IP y deshabilitar la cuenta.
+when:
+  rules: [ssh_bruteforce_then_success]
+steps:
+  - action: enrich_ip
+  - action: create_ticket
+    params: {priority: P1}
+  - action: block_ip
+    params: {duration: 24h}
+  - action: disable_user

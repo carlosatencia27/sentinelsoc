@@ -1,0 +1,8 @@
+name: escalada-de-privilegios
+description: Shell de root con sudo. Se abre ticket y se propone deshabilitar la cuenta mientras se revisa.
+when:
+  rules: [sudo_root_shell]
+steps:
+  - action: create_ticket
+    params: {priority: P1}
+  - action: disable_user
