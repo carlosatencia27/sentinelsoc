@@ -148,3 +148,15 @@ def test_openai_compatible_provider_and_failures(detector, lab_events):
 def test_validate_rejects_non_object():
     acc, rej = validate(["x"], {}, [])
     assert acc == [] and "objeto" in rej[0]["why"]
+
+
+def test_provider_uses_default_model_when_compose_passes_empty(monkeypatch):
+    """docker compose pasa SENTINELSOC_LLM_MODEL="" si no está en .env: debe usarse el modelo por defecto."""
+    from sentinelsoc_api.main import make_provider
+    monkeypatch.setenv("SENTINELSOC_LLM_URL", "http://host.docker.internal:11434/v1")
+    monkeypatch.setenv("SENTINELSOC_LLM_MODEL", "")
+    monkeypatch.setenv("SENTINELSOC_LLM_API_KEY", "")
+    p = make_provider()
+    assert p.model == "llama3.1:8b" and p.api_key is None
+    monkeypatch.setenv("SENTINELSOC_LLM_URL", "")
+    assert make_provider().name == "local"

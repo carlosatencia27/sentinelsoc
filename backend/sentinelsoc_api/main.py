@@ -76,10 +76,11 @@ def _parse_analysts(raw: str) -> dict[str, str]:
 
 
 def make_provider():
-    url = os.environ.get("SENTINELSOC_LLM_URL")
+    # docker compose pasa "" cuando la variable no está en .env: se trata igual que si no existiera.
+    url = os.environ.get("SENTINELSOC_LLM_URL", "").strip()
     if url:
-        return OpenAICompatibleProvider(url, os.environ.get("SENTINELSOC_LLM_MODEL", "llama3.1:8b"),
-                                        os.environ.get("SENTINELSOC_LLM_API_KEY"))
+        return OpenAICompatibleProvider(url, os.environ.get("SENTINELSOC_LLM_MODEL", "").strip() or "llama3.1:8b",
+                                        os.environ.get("SENTINELSOC_LLM_API_KEY", "").strip() or None)
     return LocalProvider()
 
 
