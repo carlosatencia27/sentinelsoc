@@ -1,5 +1,5 @@
 name: sentinelsoc
-# Un solo comando: docker compose up --build   →   http://localhost:8080
+# Un solo comando: docker compose up --build   →   http://localhost:8083
 # El servicio "lab" envía el ataque sintético de principio a fin y termina.
 # Tokens de analista para aprobar acciones:  docker compose exec api cat /run/lab-secrets/analysts
 x-app: &app
@@ -57,7 +57,7 @@ services:
   web:
     build: ./frontend
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8083:8080"
     depends_on:
       api: { condition: service_healthy }
 

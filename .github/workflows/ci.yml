@@ -40,8 +40,8 @@ jobs:
       - run: docker compose run --rm lab
       - name: La alerta crítica existe y nada se ejecutó sin aprobación
         run: |
-          curl -sf -o alerts.json http://127.0.0.1:8080/api/alerts
-          curl -sf -o summary.json http://127.0.0.1:8080/api/summary
+          curl -sf -o alerts.json http://127.0.0.1:8083/api/alerts
+          curl -sf -o summary.json http://127.0.0.1:8083/api/summary
           python3 - <<'PY'
           import json
           alerts = json.load(open("alerts.json"))

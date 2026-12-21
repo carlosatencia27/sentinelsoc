@@ -26,7 +26,7 @@ Requisitos: Docker Desktop.
 docker compose up --build
 ```
 
-1. Abre <http://localhost:8080>. El servicio `lab` ya envió el ataque sintético de principio a fin.
+1. Abre <http://localhost:8083>. El servicio `lab` ya envió el ataque sintético de principio a fin.
 2. Para aprobar o rechazar acciones necesitas un token de analista. Se generan solos, al azar, en un volumen de Docker
    (no hay contraseñas fijas en el repositorio):
 
