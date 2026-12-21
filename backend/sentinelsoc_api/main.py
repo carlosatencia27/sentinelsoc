@@ -80,7 +80,10 @@ def make_provider():
     url = os.environ.get("SENTINELSOC_LLM_URL", "").strip()
     if url:
         return OpenAICompatibleProvider(url, os.environ.get("SENTINELSOC_LLM_MODEL", "").strip() or "llama3.1:8b",
-                                        os.environ.get("SENTINELSOC_LLM_API_KEY", "").strip() or None)
+                                        os.environ.get("SENTINELSOC_LLM_API_KEY", "").strip() or None,
+                                        timeout=float(os.environ.get("SENTINELSOC_LLM_TIMEOUT", "").strip() or 300),
+                                        max_prompt_chars=int(os.environ.get("SENTINELSOC_LLM_MAX_PROMPT_CHARS", "").strip()
+                                                             or 9000))
     return LocalProvider()
 
 
@@ -260,7 +263,7 @@ def create_app(database_url: str | None = None, provider=None) -> FastAPI:
                 except DuplicateAction:
                     pass  # ya registrado en la bitácora como action_skipped_duplicate
         audit(s, "asistente", "assistant_answered", a.id, investigation=inv.id, accepted=len(res.accepted),
-              rejected=len(res.rejected), prompt_sha256=res.prompt_sha256)
+              rejected=len(res.rejected), omitted_events=res.omitted_events, prompt_sha256=res.prompt_sha256)
         s.commit()
         return _inv(inv)
 

@@ -141,8 +141,32 @@ Lo que impide que invente (lo impone el código, no el modelo):
   llama.cpp). Ejemplo con Ollama en tu PC:
 
   ```bash
-  SENTINELSOC_LLM_URL=http://host.docker.internal:11434/v1 SENTINELSOC_LLM_MODEL=llama3.1:8b docker compose up -d api
+  ollama pull qwen2.5:7b
+  cp .env.example .env    # y quita el # de las dos líneas SENTINELSOC_LLM_*; pon SENTINELSOC_LLM_MODEL=qwen2.5:7b
+  docker compose up -d --wait db api web
   ```
+
+  Ponlo en `.env` y no solo en la línea de comandos: `docker compose run lab` vuelve a crear la API con lo que diga
+  `.env`, y si la variable no está ahí el asistente vuelve a `local` sin avisar. `GET /api/health` dice qué proveedor
+  está activo.
+
+### Prueba con un modelo real
+
+Probado el 2026-12-21 con **Ollama 0.40 + `qwen2.5:7b`** en una RTX 4060 (8 GB), sobre las 7 alertas del laboratorio:
+
+| Resultado | Cantidad |
+|---|---|
+| Investigaciones con resumen aceptado (cita eventos reales) | 7 de 7 |
+| Pasos sugeridos aceptados | 8 |
+| Acciones aceptadas (quedan pendientes de una persona) | 4 |
+| Descartadas: acción sin el campo `action` | 9 |
+| Descartadas: citan un ID de evento que no existe (inventado) | 1 |
+| Descartadas: mencionan al usuario `deploy` sin citar un evento suyo | 1 |
+| Tiempo por investigación | 13–24 s (la primera, con el modelo frío, más) |
+
+Esta prueba encontró dos errores que el servidor simulado no mostraba, ya corregidos con pruebas automáticas: el prompt
+no cabía en el contexto y Ollama cortaba las instrucciones (el modelo respondía copiando un log), y esa respuesta sin la
+forma pedida quedaba vacía sin dejar motivo.
 
 ## Métricas (pruebas automáticas)
 
@@ -162,7 +186,7 @@ Casos normales que **no** deben alertar y están en el laboratorio: empleados qu
 sudo rutinario (`systemctl`, `apt-get`), el escáner interno autorizado, la cuenta de emergencia y búsquedas con palabras
 como "select" o "union".
 
-`pytest` corre 39 pruebas, entre ellas: ingesta por tandas pequeñas (37 líneas) que debe dar las mismas alertas que de
+`pytest` corre 44 pruebas, entre ellas: ingesta por tandas pequeñas (37 líneas) que debe dar las mismas alertas que de
 una vez, reenvío del mismo log sin duplicar, aprobación, rechazo, reversión, cuatro ojos y barreras.
 
 ## Limitaciones y qué mejoraría
@@ -181,8 +205,11 @@ una vez, reenvío del mismo log sin duplicar, aprobación, rechazo, reversión, 
   adaptador (por ejemplo, un archivo `deny` de Nginx recargado, o la API del firewall).
 - **El validador del asistente revisa hechos verificables** (IDs, IPs, usuarios, técnicas, identificadores), no el
   razonamiento. Una frase vaga y correcta en lo verificable puede pasar; por eso todo queda pendiente de una persona.
-- **No probé el proveedor LLM con un modelo real** en esta máquina (no hay Ollama instalado): está probado con un servidor
-  simulado. El proveedor `local` sí está probado de punta a punta.
+- **El asistente con un modelo pequeño (7B) se equivoca seguido en el formato de las acciones**: en la prueba real (abajo)
+  9 de 13 acciones sugeridas llegaron sin el campo `action` y el validador las descartó. Lo importante se mantiene:
+  ninguna acción se ejecuta sin una persona, y lo que no se puede verificar no se muestra.
+- **Con el contexto por defecto de Ollama (4096 tokens) no cabe toda la evidencia**: se envían primero los eventos de la
+  alerta y el panel dice cuántos quedaron fuera.
 - **Autenticación simple por token** para el laboratorio. En una empresa usaría SSO (OIDC) con roles.
 - Las lecturas de la API no piden token: el compose solo publica en `127.0.0.1`.
 

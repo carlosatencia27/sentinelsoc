@@ -14,7 +14,7 @@ export interface Act {
 export interface Claim { text: string; evidence: string[] }
 export interface Investigation {
   id: number; requested_by: string; created_at: string; provider: string; model: string; evidence_count: number;
-  prompt_sha256: string; output: { summary: Claim[]; steps: Claim[]; actions: (Claim & { action: string; target: string; reason: string })[] };
+  prompt_sha256: string; output: { summary: Claim[]; steps: Claim[]; actions: (Claim & { action: string; target: string; reason: string })[]; omitted_events?: number };
   rejected: { kind?: string; why: string; item: unknown }[];
 }
 export interface Technique { id: string; name: string; tactic: string; url: string; alerts?: number }

@@ -137,8 +137,8 @@ function Detail({ id, analyst, refresh }: { id: number; analyst: string; refresh
       {inv ? (
         <div className="assistant">
           <p className="muted small">
-            Investigación #{inv.id} pedida por {inv.requested_by} · {inv.provider} ({inv.model}) · {inv.evidence_count} eventos de evidencia ·
-            prompt sha256 {inv.prompt_sha256.slice(0, 12)}… · {inv.rejected.length} afirmaciones descartadas por no tener evidencia
+            Investigación #{inv.id} pedida por {inv.requested_by} · {inv.provider} ({inv.model}) · {inv.evidence_count} eventos de evidencia{inv.output.omitted_events ? ` (${inv.output.omitted_events} más no cupieron en el contexto del modelo)` : ""} ·
+            prompt sha256 {inv.prompt_sha256.slice(0, 12)}… · {inv.rejected.length} afirmaciones descartadas por el validador
           </p>
           <h4>Qué pasó (cada frase cita sus eventos)</h4>
           <ul>{inv.output.summary.map((c, i) => <Cite key={i} c={c} onPick={pick} />)}</ul>

@@ -58,7 +58,7 @@ def test_local_provider_is_fully_grounded(detector, lab_events):
     out = res.output()
     assert out["summary"] and out["steps"]
     ids = {e["event.id"] for e in ev}
-    assert all(set(c["evidence"]) <= ids for part in out.values() for c in part)
+    assert all(set(c["evidence"]) <= ids for part in out.values() if isinstance(part, list) for c in part)
     assert {(a["action"], a["target"]) for a in out["actions"]} == {("block_ip", "203.0.113.66"), ("disable_user", "deploy")}
     assert any("40 intentos" in c["text"] for c in out["summary"])
 
@@ -160,3 +160,50 @@ def test_provider_uses_default_model_when_compose_passes_empty(monkeypatch):
     assert p.model == "llama3.1:8b" and p.api_key is None
     monkeypatch.setenv("SENTINELSOC_LLM_URL", "")
     assert make_provider().name == "local"
+
+
+def test_prompt_fits_the_model_context(detector, lab_events):
+    """Un modelo local con poco contexto corta el prompt y pierde las instrucciones (visto con Ollama, 4096 tokens).
+    Por eso se envía solo la evidencia que cabe, primero la de la alerta, y se dice cuánta quedó fuera."""
+    from sentinelsoc.assistant import build_prompt
+    alert, ev = _alert_evidence(detector, lab_events)
+    ev = ev * 3  # más evidencia de la que cabe
+    ev = [dict(e, **{"event.id": f"{e['event.id']}-{i}"}) for i, e in enumerate(ev)]
+    seen = {}
+
+    class Small:
+        name, model, max_prompt_chars = "pequeño", "test", 6000
+
+        def complete(self, a, e, p):
+            seen["prompt"], seen["events"] = p, e
+            return {"summary": [{"text": "Fallos de SSH.", "evidence": [e[0]["event.id"]]}]}
+    res = investigate(Small(), alert, ev)
+    assert len(seen["prompt"]) <= 6000 and seen["prompt"] == build_prompt(alert, seen["events"])
+    assert seen["events"] == ev[:len(seen["events"])] and 0 < len(seen["events"]) < len(ev)
+    assert res.evidence_ids == [e["event.id"] for e in seen["events"]]
+    assert res.output()["omitted_events"] == len(ev) - len(seen["events"])
+    assert res.output()["summary"][0]["text"] == "Fallos de SSH."
+    assert investigate(LocalProvider(), alert, ev).output()["omitted_events"] == 0  # sin límite: va todo
+
+
+def test_answer_with_wrong_shape_is_recorded_not_silent():
+    """El modelo a veces responde otra cosa (p. ej. copia un evento): debe quedar como rechazo, no vacío sin motivo."""
+    acc, rej = validate({"timestamp": "2026", "host": "web-01"}, {}, [])
+    assert acc == [] and len(rej) == 1 and "forma pedida" in rej[0]["why"] and "timestamp" in rej[0]["why"]
+
+
+def test_llm_limits_come_from_environment(monkeypatch):
+    from sentinelsoc_api.main import make_provider
+    monkeypatch.setenv("SENTINELSOC_LLM_URL", "http://host.docker.internal:11434/v1")
+    p = make_provider()
+    assert p.max_prompt_chars == 9000 and p.client.timeout.read == 300
+    monkeypatch.setenv("SENTINELSOC_LLM_MAX_PROMPT_CHARS", "40000")
+    monkeypatch.setenv("SENTINELSOC_LLM_TIMEOUT", "60")
+    p = make_provider()
+    assert p.max_prompt_chars == 40000 and p.client.timeout.read == 60
+
+
+def test_action_without_fields_says_what_is_missing(detector, lab_events):
+    alert, ev = _alert_evidence(detector, lab_events)
+    acc, rej = validate({"actions": [{"text": "Bloquear la IP", "evidence": [ev[0]["event.id"]]}]}, alert, ev)
+    assert acc == [] and rej[0]["why"] == "a la acción le falta el campo action (debe ser una del catálogo)"
