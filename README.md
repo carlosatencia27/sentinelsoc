@@ -226,3 +226,7 @@ una vez, reenvío del mismo log sin duplicar, aprobación, rechazo, reversión, 
 ## Licencia
 
 MIT © Carlos Daniel Atencia
+
+---
+
+**Created By: Carlos Atencia**
