@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/carlosatencia27/sentinelsoc/actions/workflows/ci.yml/badge.svg)](https://github.com/carlosatencia27/sentinelsoc/actions/workflows/ci.yml)
 
+> **In English:** a lightweight SIEM lab. It ingests Linux and Nginx logs, applies Sigma rules, correlates events, maps alerts to MITRE ATT&CK and proposes responses that need human approval. An investigation assistant cites the exact log lines behind each statement. Python, PostgreSQL, TypeScript and Docker, with synthetic data.
+
 SIEM ligero para el SOC de **Acme Andina** (empresa ficticia). Ingiere logs de Linux (`auth.log`: SSH y sudo) y de Nginx,
 los normaliza, aplica **reglas Sigma** escritas como código, **correlaciona** eventos (por ejemplo, fuerza bruta seguida
 de un acceso exitoso desde una IP nueva), mapea cada alerta a **MITRE ATT&CK** y propone una **respuesta automatizada que
